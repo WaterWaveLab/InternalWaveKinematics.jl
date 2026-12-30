@@ -1,0 +1,25 @@
+<!-- Dr. Denys Dutykh (WaterWaveLab, https://waterwavelab.org) -->
+
+# InternalWaveKinematics.jl
+
+> Fast crest-referenced subsurface wave kinematics and rigorous ball-arithmetic error bounds for velocities, velocity gradients, accelerations, and dynamic pressures beneath 1D and 2D periodic water waves.
+
+Use Julia 1.10 or later. Core fast kinematics and rigorous 1D/2D certification depend only on `WaterWaveBase`, `Arblib`, `FFTW`, `LinearAlgebra`, and `PrecompileTools`. Loading `HighOrderSpectral` automatically activates `kinematics(problem, state)` and `certify_hos(problem, state)`.
+
+```julia
+using InternalWaveKinematics
+flat = prepare(eulerian(Harmonics([0]), Harmonics([0]), Inf), 256)
+cert = certify_1d(flat, Harmonics([0, 1]); σ = 1)
+println((; R = upper_bound(cert.R),
+           surface = upper_bound(cert.graph),
+           depth_one = upper_bound(bounds_at_depth(cert, 1).best),
+           verdict = decision(bounds_at_depth(cert, 1).best, 13 // 10)))
+```
+
+Fast engine: `KinematicsProblem`, `KinematicField`, `KinematicSample`, `KinematicIndicator`, `kinematics`, `kinematic_point`, `kinematic_acceleration`, `kinematic_grid`, `kinematic_grid!`, `kinematic_surface`, `kinematic_section`, `h2_transfer`, `transfer_radius`, `disc_criterion`, `modal_fit`, `subsurface_velocity`, `subsurface_kinematics`. Default `reference = :crest` keeps sampled nodal columns at or below the recovery plane to avoid the exponential amplification that can occur with `reference = 0` inside crests (pass an explicit global upper bound if an off-grid crest exceeds the nodal maximum). Setting `unsteady = true` enables Eulerian `phi_t`, specific `dynamic_pressure` in `m²/s²`, SI `pressure` in Pa via `subsurface_kinematics`, and material acceleration `∂_t u + (u ⋅ ∇) u` differentiating the truncated modal reconstruction.
+
+Certified engine (`Arblib`, `setprecision(Arb, 192)`): 1D (`Harmonics`, `Surface`, `eulerian`, `conformal_surface`, `prepare`, `certify_1d`, `bounds_at_depth`, `strip_bound`, `contour_bound`, `hessian_bound_1d`, `certify_kinematics_1d`), 2D (`ModeKey`, `Geometry`, `geometry`, `certify_2d`, `atdepth`, `crest_enclosure`, `gradient`, `arbspectrum`, `hessian_bound_2d`, `certify_kinematics_2d`), shared (`collar_bound`, `decision`, `upper_bound`, `lower_bound`, `certify_field`, `certify_hos`). Rigorous acceleration and dynamic pressure bounds require an independent certified Eulerian rate trace in the same Bernoulli gauge.
+
+Key rules: 1D certification normalizes periods to `2π` (multiply bounds by `scale` in `decision` for SI speeds; see `docs/manual/notation.typ` for `L ≠ 2π` rate and Hessian scaling); 2D certification requires no-aliasing `N_i > 2 * (band[i] + E[i])`; always use `upper_bound` / `lower_bound` for outward-rounded `Float64` reporting; never declare `:fail` without a certified positive lower bound satisfying `scale * lo > tol`.
+
+Tutorials: `docs/examples/tut_missing_mode.jl` (root dependencies only), `docs/examples/tut_directional_2d.jl` (root dependencies only), `docs/examples/tut_crest_plane.jl`, `docs/examples/tut_stokes_fit.jl`, and `docs/examples/tut_hos_certification.jl`. Documentation: `https://waterwavelab.org/docs/InternalWaveKinematics/`, `docs/src/reference.md`, `docs/models.json`, `docs/notation.json`, [bibliography](docs/refs.bib), `docs/manual/manual.typ`. Licence: `AGPL-3.0-only` with optional commercial licence (`COMMERCIAL.md`). Author: Dr. Denys Dutykh (`CITATION.cff`); acknowledged collaborators: Dr. Odin Gramstad and Dr. Christopher Lawrence (`CONTRIBUTORS.md`).

@@ -1,0 +1,21 @@
+{
+  "crest_err_ref_crest": {"value": "1.934e-6", "digits": 0},
+  "crest_err_ref_zero": {"value": "4.268e+8", "digits": 0},
+  "crest-plane-orders": {"header": ["Order", "Crest error", "Still-water error"], "digits": [0, 0, 0], "rows": [[3, "0.0004739", "0.3789"], [5, "2.932e-5", "39.18"], [7, "1.934e-6", "4.268e8"]]},
+  "pole_d_crit": {"value": 2.9898822622289756, "digits": 6},
+  "missing_mode_R": {"value": 1.000001, "digits": 6},
+  "missing_mode_collar": {"value": 3.000001, "digits": 6},
+  "missing_mode_depth1": {"value": 1.27324, "digits": 6},
+  "missing_mode_hessian1": {"value": 2.5464791, "digits": 7},
+  "missing-mode-summary": {"header": ["Depth", "Speed", "Ball", "Best", "Hessian", "Hessian bound"], "digits": [2, 5, 0, 0, 5, 0], "rows": [[0.0, 1.0, "∞", "3", 1.0, "∞"], [0.25, 0.7788007830714049, "5.092959", "3", 0.7788007830714049, "40.743666"], [0.5, 0.6065306597126334, "2.54648", "2.54648", 0.6065306597126334, "10.185917"], [1.0, 0.36787944117144233, "1.27324", "1.27324", 0.36787944117144233, "2.54648"], [2.0, 0.1353352832366127, "0.63662", "0.63662", 0.1353352832366127, "0.63662"]]},
+  "hessian_const_1d": {"value": 2.54647909, "digits": 8},
+  "hessian_const_2d": {"value": 3.8490018, "digits": 8},
+  "hessian-sharpness": {"header": ["Space dimension", "Exact constant", "Upper value", "192-bit agreement"], "digits": [0, 0, 0, 0], "rows": [[2, "8/π", "2.546479090", "< 2⁻¹⁴⁰"], [3, "20/(3√3)", "3.849001795", "< 2⁻¹⁴⁰"]]},
+  "stokes_adverse_nodal": {"value": "5.551e-16", "digits": 0},
+  "stokes_adverse_R": {"value": "4.166e-3", "digits": 0},
+  "stokes_refined_R": {"value": "6.714e-13", "digits": 0},
+  "contour_ratio_drop": {"value": 17.755184540945777, "digits": 2},
+  "stokes-certification": {"header": ["Steepness", "Trial sines", "Fit nodes", "Nodal", "R", "Collar", "Ball", "Contour"], "digits": [2, 0, 0, 0, 0, 0, 0, 0], "rows": [[0.1, 24, 192, "1.749e-15", "1.868e-15", "2.472e-13", "2.732e-15", "6.262e-17"], [0.25, 24, 192, "2.794e-14", "2.822e-14", "6.553e-12", "4.242e-14", "4.947e-17"], [0.35, 24, 192, "6.653e-14", "6.716e-14", "4.327e-11", "1.048e-13", "1.247e-16"], [0.4, 48, 100, "5.551e-16", "0.004166", "2.858", "0.006714", "1.287e-9"], [0.4, 48, 384, "6.295e-13", "6.714e-13", "1.029e-9", "1.082e-12", "6.094e-14"]]},
+  "dir2d_crest_lo": {"value": 0.239999814, "digits": 9},
+  "dir2d_crest_hi": {"value": 0.240000558, "digits": 9}
+}

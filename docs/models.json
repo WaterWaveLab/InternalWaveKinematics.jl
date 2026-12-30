@@ -1,0 +1,142 @@
+[
+  {
+    "key": "iwk-crest-modal",
+    "name": "Harmonic modes from the crest plane",
+    "equation": "\\tilde{\\varphi}(x,z) = \\sum_{\\xi} a_{\\xi} \\frac{\\cosh(k(z+d))}{\\cosh(k(z_{\\star}+d))} e^{i\\xi\\cdot x},\\quad k=\\lvert\\xi\\rvert",
+    "symbols": [
+      ["x", "Horizontal position", "m"],
+      ["z", "Height above still water", "m"],
+      ["d", "Still-water depth", "m"],
+      ["z_⋆", "Height of the recovery plane", "m"],
+      ["ξ", "Horizontal wavevector", "rad/m"],
+      ["k", "Wavenumber magnitude", "rad/m"],
+      ["a_ξ", "Potential coefficient on the plane", "m²/s"],
+      ["φ̃", "Trial potential", "m²/s"]
+    ],
+    "describes": "Each nonconstant plane mode decays downwards. In deep water its vertical factor is ``\\exp(k(z-z_{\\star}))``. Spatial and time derivatives give material acceleration and Bernoulli pressure when the Eulerian rate is available.",
+    "assumes": "The coefficients have conjugate symmetry, so the trial is real. The periodic potential is harmonic. It has zero normal derivative on a flat bed or stays bounded at infinite depth. The flow is irrotational and has constant density.",
+    "suits": "Choose this sum for profiles below a periodic crest or across a directional sea. Check that the recovery plane covers the point and that the recovered trace is accurate.",
+    "conserves": "Each mode has zero divergence of velocity and satisfies the bed condition. A finite sum can still miss the surface potential.",
+    "solutions": "A single cosine with the displayed vertical profile solves the flat trace problem exactly. The constant mode has zero velocity.",
+    "source": "The modal basis follows [Dommermuth1987](@cite) and the trace inversion follows [West1987](@cite). The graph transfer corrects the recurrence of [Bateman2003](@cite) by inverting the source trace first.",
+    "use": "Set `p = KinematicsProblem(17, 2pi)` and `f = kinematics(p, zeros(17), ones(17))`. Evaluate `kinematic_point(f, (0.0,), -0.5)` to recover unit potential and zero velocity up to roundoff.",
+    "covers": [
+      "crest-modal-1d",
+      "crest-modal-2d"
+    ]
+  },
+  {
+    "key": "iwk-vertical-taylor",
+    "name": "Local vertical Taylor transfer",
+    "equation": "\\begin{aligned} T_p(x,z) &= \\sum_{j=0}^{p}\\frac{(z-z_r)^j}{j!}\\partial_z^j\\varphi(x,z_r) \\\\ \\lvert\\varphi-T_p\\rvert &\\leqslant M\\frac{q^{p+1}}{1-q},\\quad q=\\frac{\\lvert z-z_r\\rvert}{B}<1 \\end{aligned}",
+    "symbols": [
+      ["φ", "Potential at horizontal position x and height z", "m²/s"],
+      ["T_p", "Taylor approximation at height z", "m²/s"],
+      ["z_r", "Height of expansion plane", "m"],
+      ["p", "Polynomial degree", "1"],
+      ["B", "Radius of the vertical disc", "m"],
+      ["M", "Potential bound on its circle", "m²/s"],
+      ["q", "Fraction of the radius traversed", "1"]
+    ],
+    "describes": "The transfer reuses derivatives on one plane for many heights. A local analytic disc controls the remainder. A horizontal strip can also control errors in the derivatives.",
+    "assumes": "The continued quantity is holomorphic on a neighbourhood of the closed disc and the target lies strictly inside it. The displayed remainder assumes exact derivatives.",
+    "suits": "Choose Taylor transfer for a wave sampled at many uneven heights. Check the distance to a singularity above a neighbouring crest.",
+    "conserves": "The transfer matches the first p derivatives and the value at the centre. A truncated polynomial need not satisfy the bed condition.",
+    "solutions": "A constant trace is exact at every degree. A geometric series with one pole shows why a step to the circle can fail.",
+    "source": "The vertical expansions in [West1987](@cite) and [Dommermuth1987](@cite) motivate this construction. Cauchy’s integral formula gives the remainder. The local disc test differs from the horizontal series example of [Wilkening2015](@cite).",
+    "use": "Set `p = KinematicsProblem(17, 2pi)` and `f = kinematics(p, zeros(17), ones(17))`. Try `kinematic_point(f, (0.0,), -0.5; method=:taylor, plane=0.0, degree=4)`.",
+    "covers": [
+      "vertical-taylor-1d",
+      "vertical-taylor-2d"
+    ]
+  },
+  {
+    "key": "iwk-residual-bounds",
+    "name": "Velocity error from the surface residual",
+    "equation": "\\begin{aligned}\\lvert\\nabla e\\rvert &\\leqslant \\min(C_n^{(1)} R/\\rho,\\sqrt{(D_1+S B_z)^2+B_z^2}) \\\\ C_2^{(1)} &= 4/\\pi,\\quad C_3^{(1)}=3/2,\\quad \\rho=s/\\sqrt{1+S^2},\\quad s>0\\end{aligned}",
+    "symbols": [
+      ["e", "Harmonic potential error", "m²/s"],
+      ["R", "Maximum absolute surface residual bound", "m²/s"],
+      ["n", "Fluid dimension including height", "1"],
+      ["s", "Depth below the local surface", "m"],
+      ["ρ", "Guaranteed ball radius", "m"],
+      ["S", "Slope bound", "1"],
+      ["D_1", "Horizontal residual gradient bound", "m/s"],
+      ["B_z", "Vertical velocity error bound from the collar", "m/s"]
+    ],
+    "describes": "Reflection across the bed admits a full interior ball. An exponential barrier in a thin surface layer supplies the second bound even at zero depth.",
+    "assumes": "Both potentials solve the same flat-bed or bounded deep-water problem except for their traces. The collar needs a smooth graph, positive thickness and bounds on the horizontal Laplacians of the graph and residual.",
+    "suits": "Choose the smaller available bound for velocity below a periodic wave. At the surface use the collar alone.",
+    "conserves": "The error retains zero bed flux. Adding a constant to both traces leaves the residual unchanged.",
+    "solutions": "A constant residual gives zero velocity error. A sinusoidal residual on a flat deep surface gives an exponentially decaying error.",
+    "source": "See [Axler2001](@cite) for harmonic comparison and [Kresin2010](@cite) for the sharp ball constants. The collar minimises the larger of the barrier’s two constraints.",
+    "use": "Take `f = Harmonics([0])` and `g = prepare(eulerian(f, f, Inf), 256)`. Run `c = certify_1d(g, Harmonics([0,1]); σ=1)` and `bounds_at_depth(c, 1)`.",
+    "covers": [
+      "residual-bounds-1d",
+      "residual-bounds-2d"
+    ]
+  },
+  {
+    "key": "iwk-conformal-contour",
+    "name": "Velocity on a conformal strip or interior contour",
+    "equation": "\\begin{aligned}\\lvert\\nabla e\\rvert &\\leqslant \\frac{1}{m_1}\\sum_{j=1}^{\\infty} j R_j \\frac{\\cosh(j(D_c-b))}{\\cosh(jD_c)} \\\\ \\lvert\\nabla e\\rvert &\\leqslant \\frac{S_c+T}{1-\\theta}+T,\\quad \\theta=(\\exp(1)\\pi K/(2N))^2<1\\end{aligned}",
+    "symbols": [
+      ["e", "Harmonic potential error with scaled potential", "m/s"],
+      ["b", "Scaled depth below the top of the strip", "1"],
+      ["D_c", "Scaled strip thickness", "1"],
+      ["m_1", "Positive lower bound on the map derivative modulus", "1"],
+      ["R_j", "Paired residual amplitude in strip coordinates", "m/s"],
+      ["S_c", "Largest nodal velocity error on the contour", "m/s"],
+      ["T", "Laurent tail bound", "m/s"],
+      ["K", "Retained Laurent degree", "1"],
+      ["N", "Number of contour nodes", "1"],
+      ["δ_c", "Bound on the derivative of the map correction on the contour", "1"],
+      ["G_c", "Upper bound on the scaled vertical gap", "1"],
+      ["E", "Derivative bound on the wider strip", "1"],
+      ["θ", "Sampling factor", "1"]
+    ],
+    "describes": "The first bound damps each strip mode with depth. The second uses velocity differences at equally spaced contour parameters. Once the contour clears the probe, the same bound holds everywhere below it.",
+    "assumes": "Multiply lengths and potential by the fundamental wavenumber to obtain period ``2\\pi`` and preserve speed. Supply positive water and strip depths, both finite or both infinite, and verify the metric ``m_1>0``. The strip estimate needs a summable first residual moment and ``0\\leqslant b\\leqslant D_c``. For the direct test use a nonempty list of finite positive cosine amplitudes ``Y_j``, speed ``c>0``, trace ``\\psi(X(q))=c(X(q)-q)`` and a finite real sine trial on ``z=0``. Require ``0<b<D_c``, ``\\delta_c<1``, clearance ``G_c`` no greater than the requested scaled vertical depth, and ``E<1`` on the band of half-width ``b/2`` about the contour. Take a positive even node count ``N`` and positive integer degree ``K`` with ``\\theta<1``.",
+    "suits": "Choose strip decay for a conformally specified periodic wave. Try an interior contour when the surface residual oscillates rapidly.",
+    "conserves": "Harmonicity and zero normal flux at the bed survive the map. The metric converts gradients back to physical speeds.",
+    "solutions": "For one mode on a flat deep surface the first inequality is attained. In deep water replace the hyperbolic quotient by ``\\exp(-jb)``.",
+    "source": "The map follows [Clamond2018b](@cite), p. 498, equations (3.23)–(3.24). Harmonic comparison as in [Axler2001](@cite) propagates the contour bound to deeper points.",
+    "use": "Set `Y = [1//100]` and `g = prepare(conformal_surface(Y, Inf, Inf, 0, 1), 256)`. Run `c = certify_1d(g, Harmonics([0,0], Y); σ=1)` and `strip_bound(c, 1//2)`. Compare with `contour_bound(Y, Inf, Inf, 0, 1, Y, 1//2; depth=1, n=256, K=32)`.",
+    "covers": [
+      "conformal-strip-1d",
+      "interior-contour-1d"
+    ]
+  },
+  {
+    "key": "iwk-hessian-kinematics",
+    "name": "Interior velocity gradients, acceleration and pressure",
+    "equation": "\\begin{aligned}\\lVert\\nabla^2 e\\rVert_2 &\\leqslant C_n^{(2)} R/\\rho^2,\\quad \\rho>0,\\quad s>0 \\\\ C_2^{(2)} &= 8/\\pi,\\quad C_3^{(2)}=\\frac{20}{3\\sqrt{3}} \\\\ ε_a &= ε_t+G ε_u+(U+ε_u)ε_H \\\\ ε_p/\\rho_w &= R_{\\chi}+(U+ε_u/2)ε_u\\end{aligned}",
+    "symbols": [
+      ["e", "Harmonic potential error", "m²/s"],
+      ["ρ", "Radius of the interior ball", "m"],
+      ["s", "Depth of the probe below the surface", "m"],
+      ["R", "Potential error bound throughout the ball", "m²/s"],
+      ["n", "Fluid dimension including height", "1"],
+      ["R_χ", "Eulerian potential-rate error bound", "m²/s²"],
+      ["U", "Trial speed bound", "m/s"],
+      ["G", "Trial velocity-gradient norm bound", "1/s"],
+      ["ε_u", "Velocity error bound", "m/s"],
+      ["ε_H", "Hessian error bound", "1/s"],
+      ["ε_t", "Eulerian acceleration error bound", "m/s²"],
+      ["ε_a", "Material acceleration error bound", "m/s²"],
+      ["ρ_w", "Water density", "kg/m³"],
+      ["ε_p", "Dynamic pressure error bound", "Pa"]
+    ],
+    "describes": "Two harmonic problems control velocity and its Eulerian time derivative. Differentiating the ball kernel twice bounds the convective term. The kinetic energy difference enters Bernoulli pressure.",
+    "assumes": "For a submerged probe choose a ball inside the water or its bed reflection. Use common coordinates, surface and pressure gauge. Enclose the true rate trace independently, including the speed error if the trace comes from Bernoulli’s equation.",
+    "suits": "Choose this estimate for pressure and particle acceleration beneath a wave with known potential and rate data. A surface point has no positive interior radius.",
+    "conserves": "Incompressibility makes the velocity gradient trace free. Equality of the mixed derivatives makes it symmetric.",
+    "solutions": "The Poisson integrals of the signs of the second directional kernels attain both Hessian constants at the ball centre.",
+    "source": "Start from the Poisson formula in [Axler2001](@cite), p. 12, and the potential-flow boundary conditions of [Craig1993](@cite). The two second-derivative constants follow by direct integration.",
+    "use": "Take `f = Harmonics([0])` and `g = prepare(eulerian(f, f, Inf), 256)`. Run `c = certify_1d(g, Harmonics([0,1]); σ=1)` and `hessian_bound_1d(c, 1)`.",
+    "covers": [
+      "certified-kinematics-1d",
+      "certified-kinematics-2d"
+    ]
+  }
+]
